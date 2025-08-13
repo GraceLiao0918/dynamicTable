@@ -25,6 +25,7 @@
           style="width: 20%; margin-right: 5%"
           placeholder="Compare for log2FoldChange"
           @input="handleCompare"
+          @blur="handleCompareVal"
         ></el-input>
         <span>根据ID搜索：</span>
         <el-input
@@ -32,6 +33,7 @@
           style="width: 20%"
           placeholder="Search by ID"
           @input="handleSearch"
+          @blur="handleSearchId"
         ></el-input>
       </div>
       <!-- TableMain -->
@@ -69,7 +71,7 @@ import Pager from "../components/pageTable.vue";
 import data from "../assets/front-end-dynamic-table.json";
 // 总数据
 const tableData = ref([]);
-tableData.value = data;
+
 // 数据数量
 const total = ref(0);
 // 分页数据
@@ -107,6 +109,7 @@ const tableList = computed(() => {
 });
 
 function init(totalData, curData) {
+  tableData.value = data;
   total.value = totalData.value.length;
   curTableList.value = curData.value;
 }
@@ -114,14 +117,21 @@ init(tableData, tableList);
 
 // ID搜索
 function handleSearch() {
+  console.log(searchID.value);
   const filterIdList = computed(() => {
     return tableData.value.filter((item) => {
       return item.ID.toString()
         .toLowerCase()
-        .includes(searchID.value.toLowerCase());
+        .includes(searchID.value.trim().toLowerCase());
     });
   });
+  console.log(filterIdList.value);
+  // curTableList.value = filterIdList.value;
+  // total.value = curTableList.value.length;
   init(filterIdList, filterIdList);
+}
+function handleSearchId() {
+  init(tableData, tableList);
 }
 
 // 过滤
@@ -141,6 +151,11 @@ function handleCompare() {
     );
   });
   init(filterCompareList, curCompareList);
+}
+function handleCompareVal() {
+  if (compareVal.value == null || compareVal.value == 0) {
+    init(tableData, tableList);
+  }
 }
 </script>
 
